@@ -1,7 +1,11 @@
 import matplotlib.pyplot as plt
 
 
-def make_report(stats):
+def make_report(
+    stats,
+    top=10,
+    suspicious_threshold=10,):
+
     print("=" * 40)
     print("LOG REPORT")
     print("=" * 40)
@@ -14,11 +18,23 @@ def make_report(stats):
     print(f"Errors: {stats.total_errors}")
     print(f"Error percentage: {stats.error_percentage():.2f}%")
 
-    print("\nTop 10 Endpoints")
+    print(f"\nTop {top} Endpoints")
     print("-" * 40)
 
-    for endpoint, count in stats.top_endpoints(10):
+    for endpoint, count in stats.top_endpoints(top):
         print(f"{endpoint}: {count}")
+
+    print("\nSuspicious IPs:")
+    print("-" * 40)
+
+    suspicious = stats.suspicious_ips(suspicious_threshold)
+
+    if not suspicious:
+        print("None")
+
+    else:
+        for ip, count in suspicious.items():
+            print(f"{ip}: {count} failed login attempts")
 
     print("\nRequests per hour")
     print("-" * 40)

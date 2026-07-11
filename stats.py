@@ -6,6 +6,7 @@ class Stats:
         self.unique_ips = set()
         self.endpoints = Counter()
         self.requests_per_hour = Counter()
+        self.failed_logins = Counter()
     
     def process_entry(self, entry):
         self.total_logs += 1
@@ -17,6 +18,9 @@ class Stats:
 
         hour = entry.timestamp.hour
         self.requests_per_hour[hour] += 1
+
+        if entry.status == 401 and "login" in entry.url.lower():
+            self.failed_logins[entry.ip] += 1
 
     def top_endpoints(self, n=10):
         return self.endpoints.most_common(n)
@@ -35,4 +39,11 @@ class Stats:
         return {
             hour: self.requests_per_hour.get(hour, 0)
             for hour in range(24)
+        }
+    
+    def suspicious_ips(self, threshold=10):
+        return {
+            ip: count
+            for ip, count in self.failed_logins.items()
+            if count >= threshold
         }
