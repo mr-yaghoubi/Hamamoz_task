@@ -39,6 +39,13 @@ def create_parser():
         help="Number of failed logins before an IP is suspicious"
     )
 
+    cli.add_argument(
+        "--format",
+        choices=["text", "json"],
+        default="text",
+        help="Output format"
+    )
+
     return cli
 
 

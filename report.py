@@ -1,10 +1,21 @@
 import matplotlib.pyplot as plt
+import json
 
 
 def make_report(
     stats,
     top=10,
-    suspicious_threshold=10,):
+    suspicious_threshold=10,
+    output_format="text"
+):
+
+    if output_format == "json":
+        make_json_report(stats, top, suspicious_threshold)
+    else:
+        make_text_report(stats, top, suspicious_threshold)
+
+
+def make_text_report(stats, top, suspicious_threshold):
 
     print("=" * 40)
     print("LOG REPORT")
@@ -47,7 +58,42 @@ def make_report(
     create_hourly_chart(hourly_data)
 
 
+def make_json_report(stats, top, suspicious_threshold):
+
+    report = {
+        "basic_statistics": {
+            "total_requests": stats.total_logs,
+            "unique_ips": stats.unique_ip_count,
+            "errors": stats.total_errors,
+            "error_percentage": stats.error_percentage()
+        },
+
+        "top_endpoints": [
+            {
+                "endpoint": endpoint,
+                "requests": count
+            }
+            for endpoint, count in stats.top_endpoints(top)
+        ],
+
+        "suspicious_ips": [
+            {
+                "ip": ip,
+                "failed_login_attempts": count
+            }
+            for ip, count in stats.suspicious_ips(
+                suspicious_threshold
+            ).items()
+        ],
+
+        "requests_per_hour": stats.requests_by_hour()
+    }
+
+    print(json.dumps(report, indent=4))
+
+
 def create_hourly_chart(hourly_data):
+
     hours = list(hourly_data.keys())
     requests = list(hourly_data.values())
 
