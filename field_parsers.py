@@ -42,13 +42,13 @@ def parse_status(value):
     try:
         status = int(value)
 
-        if not 100 <= status <= 599:
-            raise ValueError(f"Invalid status code: {value}")
-
-        return status
-
     except ValueError:
         raise ValueError(f"Status code is not a number: {value}")
+    
+    if not 100 <= status <= 599:
+        raise ValueError(f"Invalid status code: {value}")
+
+    return status
     
 def parse_bytes(value):
     if value == '-':
