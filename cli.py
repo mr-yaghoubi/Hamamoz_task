@@ -25,6 +25,20 @@ def create_parser():
         help="Invalid lines output file"
     )
 
+    cli.add_argument(
+        "--top",
+        type=int,
+        default=10,
+        help="Number of top endpoints to show"
+    )
+
+    cli.add_argument(
+        "--suspicious-threshold",
+        type=int,
+        default=10,
+        help="Number of failed logins before an IP is suspicious"
+    )
+
     return cli
 
 

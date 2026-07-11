@@ -13,7 +13,11 @@ def main():
                 args.error_log
             )
 
-            make_report(stats)
+        make_report(
+            stats,
+            top=args.top,
+            suspicious_threshold=args.suspicious_threshold
+        )
 
     except FileNotFoundError as e:
         print(f"File not found: {e.filename}")
