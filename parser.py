@@ -1,8 +1,8 @@
 import re
 import field_parsers
 import time
-from log_entry import LogEntry
-from log_stats import LogStats
+from entry import Entry
+from stats import Stats
 
 LOG_PATTERN = re.compile(
     r'^(?P<ip>\S+) '
@@ -35,7 +35,7 @@ PARSERS = {
 def parse_file(filename, error_log_filename="invalid.log"):
     print("Parsing...")
     start_time = time.perf_counter()
-    stats = LogStats()
+    stats = Stats()
     invalid_lines = 0
 
     with open(filename, "r") as f, open(error_log_filename, "w") as err:
@@ -91,7 +91,7 @@ def parse_line(line):
             message = " - ".join(errors)
         raise ValueError(message)
     
-    return LogEntry(
+    return Entry(
         ip=data["ip"],
         ident=data["ident"],
         user=data["user"],
